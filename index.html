@@ -11,7 +11,8 @@
   .container{max-width:1400px;margin:0 auto;padding:0 20px}
   nav{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);padding:1rem 0;position:fixed;width:100%;top:0;z-index:1000;box-shadow:0 2px 20px rgba(0,0,0,.1)}
   .nav-container{display:flex;justify-content:space-between;align-items:center;max-width:1400px;margin:0 auto;padding:0 20px}
-  .logo{font-size:1.8rem;font-weight:bold;background:linear-gradient(45deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .logo{font-size:1.8rem;font-weight:bold;background:linear-gradient(45deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;cursor:pointer;transition:transform 0.3s ease}
+  .logo:hover{transform:scale(1.05)}
   .nav-menu{display:flex;list-style:none;gap:2rem}
   .nav-menu li{cursor:pointer;padding:.5rem 1rem;border-radius:25px;transition:.3s;position:relative}
   .nav-menu li:hover{background:linear-gradient(45deg,#667eea,#764ba2);color:#fff;transform:translateY(-2px)}
@@ -79,7 +80,7 @@
 <body>
   <nav>
     <div class="nav-container">
-      <div class="logo">WebCraft Pro</div>
+      <div class="logo" id="logoLink">WebCraft Pro</div>
       <button id="mobileToggle" class="mobile-menu-toggle" aria-label="Deschide meniul" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -191,7 +192,7 @@
               <li>Cross-browser compatible</li>
               <li>Sursă cod furnizată</li>
             </ul>
-            <button class="cta-button">Comandă Acum</button>
+            <button class="cta-button pricing-button" data-service="html-simplu">Comandă Acum</button>
           </div>
           <div class="pricing-card featured">
             <h3>HTML Avansat</h3>
@@ -204,7 +205,7 @@
               <li>Formulare și hărți</li>
               <li>PageSpeed 95+</li>
             </ul>
-            <button class="cta-button">Comandă Acum</button>
+            <button class="cta-button pricing-button" data-service="html-avansat">Comandă Acum</button>
           </div>
           <div class="pricing-card">
             <h3>Magazin Online</h3>
@@ -217,7 +218,7 @@
               <li>Integrare curier</li>
               <li>1 an suport inclus</li>
             </ul>
-            <button class="cta-button">Comandă Acum</button>
+            <button class="cta-button pricing-button" data-service="magazin-online">Comandă Acum</button>
           </div>
           <!-- Card TEST 1 RON -->
           <div class="pricing-card">
@@ -228,7 +229,7 @@
               <li>Exercițiu de plată</li>
               <li>Nu include livrare finală</li>
             </ul>
-            <button class="cta-button">Încearcă</button>
+            <button class="cta-button pricing-button" data-service="test">Încearcă</button>
           </div>
         </div>
       </div>
@@ -250,7 +251,7 @@
               <li>Monitoring de bază</li>
               <li>Notă: pentru site-uri statice</li>
             </ul>
-            <button class="cta-button">Activează</button>
+            <button class="cta-button pricing-button" data-service="hosting">Activează</button>
           </div>
         </div>
 
@@ -362,6 +363,7 @@
                 <option value="hosting">Hosting</option>
                 <option value="mentenanta">Mentenanță</option>
                 <option value="consultanta">Consultanță Tehnică</option>
+                <option value="test">Test (1 RON)</option>
                 <option value="altele">Altele (specificați în mesaj)</option>
               </select>
             </div>
@@ -431,6 +433,7 @@
   // Tabs & mobile menu
   const navMenu = document.getElementById('navMenu');
   const mobileToggle = document.getElementById('mobileToggle');
+  const logoLink = document.getElementById('logoLink');
 
   function closeMobileMenu(){
     navMenu.classList.remove('mobile-active');
@@ -454,6 +457,12 @@
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
+  // Logo click handler - navigate to home
+  logoLink.addEventListener('click', () => {
+    const homeNavItem = document.querySelector('.nav-menu li[data-tab="home"]');
+    showTab('home', homeNavItem);
+  });
+
   navMenu.addEventListener('click', (e)=>{
     const li = e.target.closest('li');
     if(!li) return;
@@ -467,6 +476,27 @@
       const tab = a.getAttribute('data-tab');
       const navItem = document.querySelector('.nav-menu li[data-tab="'+tab+'"]');
       showTab(tab, navItem);
+    });
+  });
+
+  // Pricing buttons handler - navigate to contact with service pre-selected
+  document.querySelectorAll('.pricing-button').forEach(button => {
+    button.addEventListener('click', (e) => {
+      e.preventDefault();
+      const serviceType = button.getAttribute('data-service');
+      
+      // Navigate to contact tab
+      const contactNavItem = document.querySelector('.nav-menu li[data-tab="contact"]');
+      showTab('contact', contactNavItem);
+      
+      // Pre-select the service in the dropdown
+      setTimeout(() => {
+        const serviceSelect = document.getElementById('service');
+        if (serviceSelect && serviceType) {
+          serviceSelect.value = serviceType;
+          serviceSelect.focus();
+        }
+      }, 100);
     });
   });
 
@@ -568,4 +598,4 @@ ${fd.get('message')}`;
   });
 </script>
 </body>
-                                      </html>
+</html>
